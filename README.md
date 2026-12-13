@@ -1,236 +1,306 @@
 # Supply Chain & Inventory Analytics
 
-A complete, end-to-end supply chain and inventory analytics portfolio project — built as if for
-a real retail/e-commerce operator managing products, suppliers, warehouses, inventory, orders,
-and shipments. Covers database design, SQL analysis, Python EDA, Excel reporting, and a
-Power BI executive dashboard.
-
 ## Project Overview
 
-Management needs a single, evidence-based view of where inventory is misallocated, which
-suppliers are unreliable, and where fulfillment breaks down — without guessing at the cause.
-This project builds that view from raw transactional data through to an executive dashboard,
-using the same central question throughout:
+This project focuses on analyzing supply chain and inventory operations to identify inefficiencies, improve inventory management, and support data-driven business decisions.
 
-> **How can the company maintain the right inventory levels while reducing stockouts, excess
-> inventory, and fulfillment delays?**
+The analysis examines inventory levels, product demand, stockouts, overstocking, supplier performance, warehouse efficiency, and order fulfillment.
 
-## Business Problem
+The central business question is:
 
-Across 8 distribution centers, 520 SKUs, and 55 suppliers, the business was seeing a mix of
-stockouts on popular products, excess inventory tying up capital on slow movers, and
-inconsistent supplier delivery performance — but no consolidated way to see which was driving
-which. This project audits 26 months of operational data to answer:
+**How can a company maintain optimal inventory levels while reducing stockouts, excess inventory, and fulfillment delays?**
 
-- Which products are frequently out of stock, and which are overstocked?
-- Which suppliers perform best, and which have unreliable lead times?
-- Which warehouses have inventory or fulfillment problems?
-- What products require reordering right now, and at what quantity?
-- Where should management focus first?
+The project uses Python and data analytics techniques to transform operational datasets into meaningful insights and practical recommendations.
 
-## Objectives
+## Project Scope
 
-1. Design and populate a normalized MySQL database from realistic, relationally consistent data.
-2. Audit and clean the data, documenting every issue found and every fix applied.
-3. Calculate standard inventory and supply-chain KPIs and validate they are computed correctly.
-4. Analyze demand, stockouts, overstocking, supplier performance, and warehouse performance.
-5. Deliver the findings as SQL queries, a Python analysis notebook, an Excel workbook, and a
-   Power BI dashboard spec — each answering the same business questions from a different angle.
+The analysis covers:
 
-## Dataset
+- 520 products
+- 55 suppliers
+- 8 warehouses
+- 26 months of operational data (March 2024 – April 2026)
+- Approximately 38,500 inventory snapshots
+- Approximately 10,500 orders
+- Approximately 9,500 shipments
 
-Synthetically generated with realistic, relationally consistent demand → inventory → orders →
-shipments logic (`data/raw/generate_data.py`), rather than independent random values.
+## Project Objectives
 
-| Entity | Volume |
+- Evaluate overall inventory performance.
+- Identify products and categories with frequent stockouts.
+- Detect overstocked and slow-moving products.
+- Analyze product demand and demand variability.
+- Evaluate inventory turnover and Days Inventory Outstanding (DIO).
+- Assess safety stock and reorder requirements.
+- Measure supplier reliability and delivery performance.
+- Compare warehouse efficiency and capacity utilization.
+- Analyze order fulfillment and delivery delays.
+- Classify products using ABC analysis.
+- Develop actionable recommendations for inventory optimization.
+
+## Technology Stack
+
+| Category | Tools |
 |---|---|
-| Suppliers | 55 |
-| Warehouses | 8 |
-| Products | 520 |
-| Inventory snapshots | ~38,500 (monthly, per product/warehouse) |
-| Orders | 10,500 |
-| Shipments | ~9,500 |
-| Time span | March 2024 – April 2026 (26 months) |
+| Programming Language | Python |
+| Data Manipulation | Pandas, NumPy |
+| Data Visualization | Matplotlib, Seaborn |
+| Development Environment | Jupyter Notebook |
+| Version Control | Git and GitHub |
+| Reporting | Excel, Power BI |
 
-The raw data intentionally carries ~2-3% data-quality noise (inconsistent casing, sign errors,
-missing values, duplicate records) to mirror a real production export. See
-[`data/data_dictionary/data_dictionary.md`](data/data_dictionary/data_dictionary.md) for the
-full field-by-field dictionary and the complete list of known issues.
+## Project Workflow
 
-## Database Schema
+### 1. Data Preparation
 
-Normalized relational schema, `suppliers → products → inventory → orders → shipments`, with
-warehouses connecting to inventory, orders, and shipments:
+The analysis uses cleaned datasets generated in the previous data-cleaning notebook.
 
-```
-suppliers ──< products ──< inventory >── warehouses
-                  │                          │
-                  └──────< orders >──────────┘
-                              │
-                              └──< shipments >── suppliers, warehouses
-```
+The datasets cover:
 
-Full DDL: [`mysql/02_create_tables.sql`](mysql/02_create_tables.sql).
+- Products
+- Suppliers
+- Warehouses
+- Inventory
+- Orders
+- Shipments
 
-## ERD
+### 2. Data Integration and Feature Engineering
 
-![Entity Relationship Diagram](images/erd_diagram.png)
+Merged inventory, product, warehouse, supplier, order, and shipment information to create analysis-ready datasets.
 
-## Tools
+Created additional features, including:
 
-Python (Pandas, NumPy, Matplotlib, Seaborn) · MySQL 8+ · Power BI (DAX) · Excel (openpyxl,
-formulas, conditional formatting) · Jupyter Notebooks
+- Inventory Value
+- Stockout Indicator
+- Overstock Indicator
+- Reorder Requirement Indicator
+- Monthly Reporting Period
+- Actual Supplier Lead Time
+- Delivery Delay
+- Order Month
 
-## Data Cleaning
+### 3. Inventory KPI Analysis
 
-Performed in [`notebooks/01_supply_chain_data_cleaning.ipynb`](notebooks/01_supply_chain_data_cleaning.ipynb)
-and mirrored at the SQL layer in [`mysql/03_insert_data.sql`](mysql/03_insert_data.sql) so both
-analytical layers agree:
+Calculated key performance indicators to evaluate operational efficiency.
 
-- Standardized inconsistent text (category, region, order/shipping status casing)
-- Corrected sign errors in `unit_cost` and order `quantity`
-- Recovered missing `sold_quantity` values exactly from the stock-flow identity
-  (`opening + received − sold = closing`), rather than a statistical estimate
-- Imputed missing `expected_delivery_date` from each supplier's median transit time
-- Removed duplicate business records (same data, different surrogate key)
-- Retained every genuine outlier (long lead times, real stockouts, real backorders) — these are
-  business signal, not defects
+| KPI | Purpose |
+|---|---|
+| Inventory Turnover | Measures how efficiently inventory is sold and replenished. |
+| Days Inventory Outstanding (DIO) | Estimates how long inventory remains in stock. |
+| Stockout Rate | Measures the frequency of zero-stock inventory snapshots. |
+| Fill Rate | Measures the percentage of orders successfully delivered. |
+| Backorder Rate | Measures the percentage of orders awaiting fulfillment. |
+| On-Time Delivery Rate | Evaluates supplier delivery reliability. |
+| Average Lead Time | Measures the average time between shipment and delivery. |
+| Total Inventory Value | Measures the financial value of inventory. |
 
-## Inventory KPIs
+### 4. Demand Analysis
 
-| KPI | Definition | Result |
-|---|---|---|
-| Total Inventory Value | Closing stock × unit cost, latest month | **$26,459,242** |
-| Inventory Turnover (annualized) | Trailing-12mo COGS / avg. monthly inventory value | **12.57x** |
-| Days Inventory Outstanding | 365 / Inventory Turnover | **29.0 days** |
-| Stockout Rate | Zero-stock snapshots / total snapshots | **18.56%** |
-| Fill Rate | Delivered orders / total orders | **62.27%** |
-| Backorder Rate | Backordered orders / total orders | **10.68%** |
-| On-Time Delivery Rate | On-time shipments / completed shipments | **79.90%** |
-| Average Lead Time | Mean actual days, shipment → delivery | **7.1 days** |
+- Examined monthly demand trends.
+- Identified the highest-demand products.
+- Evaluated demand variability.
+- Classified products according to demand patterns.
 
-*(17.55% of orders were still "Shipped"/in-transit at the data cutoff and are excluded from Fill
-Rate's denominator of completed outcomes; they are not fulfillment failures.)*
+### 5. Stockout Analysis
 
-## SQL Analysis
+- Identified products with zero available stock.
+- Compared stockout rates across categories.
+- Evaluated stockout patterns across warehouses.
+- Investigated the relationship between demand and replenishment.
 
-[`mysql/05_analysis_queries.sql`](mysql/05_analysis_queries.sql) contains 33 validated queries
-across 8 sections (high-level KPIs, demand, stockouts, supplier performance, warehouse
-performance, time-series trends, order/backorder analysis, and ABC/turnover), using JOINs,
-CTEs, window functions (`RANK`, running `SUM() OVER`), `CASE`, `HAVING`, and MySQL 8 date
-functions. All queries were executed and validated end-to-end against a live MySQL 8.0 instance
-with zero errors. Five reusable views are defined in
-[`mysql/04_views.sql`](mysql/04_views.sql).
+### 6. Overstock Analysis
 
-## Python Analysis
+- Identified products with excessive inventory.
+- Evaluated excess inventory value.
+- Examined slow-moving products.
+- Highlighted opportunities to reduce unnecessary inventory costs.
 
-[`notebooks/02_supply_chain_analysis.ipynb`](notebooks/02_supply_chain_analysis.ipynb) walks
-through the full analysis end to end: KPI calculation, demand analysis, stockout/overstock
-analysis, reorder point and safety stock review, supplier and warehouse performance, fulfillment
-analysis, ABC classification, and time-series trends — with every chart tied to a specific
-business question and every finding backed by the numbers that produced it (no narrative not
-supported by the data).
+### 7. Safety Stock and Reorder Analysis
 
-## ABC Analysis
+- Evaluated existing safety stock levels.
+- Compared current safety stock with estimated requirements.
+- Identified products requiring additional safety stock.
+- Flagged products below their reorder levels.
 
-Products classified by annual consumption value (units sold × unit cost):
+### 8. Supplier Performance Analysis
 
-| Class | Products | % of Products | % of Consumption Value |
-|---|---|---|---|
-| A | 194 | 37.3% | **79.9%** |
-| B | 140 | 26.9% | 15.1% |
-| C | 186 | 35.8% | 5.0% |
+Evaluated supplier performance using:
 
-**Implication:** inventory control effort should be weighted heavily toward Class A — tighter
-review cadence and higher safety-stock investment — while Class C can tolerate looser, less
-frequent review since the cost of an occasional stockout there is low relative to the carrying
-cost of tight control.
+- Total shipments.
+- On-time delivery rate.
+- Average actual lead time.
+- Average delivery delay.
+- Supplier region and rating.
 
-## Supplier Analysis
+Identified high-performing and underperforming suppliers to support supplier evaluation and renegotiation decisions.
 
-Among suppliers with sufficient shipment volume to be statistically meaningful (20+ shipments),
-on-time delivery rate ranges from **64.3%** (Global Supply Co., avg. 9.3-day lead time) to
-**91.8%** (Nova Goods, avg. 6.9-day lead time) — a gap large enough to matter for renegotiation
-or dual-sourcing decisions on the products these suppliers feed. Full scorecard in
-`excel/supply_chain_analysis.xlsx` (Supplier Analysis tab) and `mysql/05_analysis_queries.sql`
-(Q16–Q20).
+### 9. Warehouse Performance Analysis
 
-## Warehouse Analysis
+Compared warehouses based on:
 
-Stockout rate is highest at **DC-MO07** (19.8%) and **DC-WE05** (19.4%), both also showing the
-lowest fill rates among the 8 distribution centers. Every warehouse operates well below its
-stated capacity, so **capacity is not the constraint** — the fix is reorder-point sizing and
-replenishment timing at the affected warehouses, not additional storage space.
+- Total orders.
+- Fill rate.
+- Backorder rate.
+- Stockout rate.
+- Storage capacity.
+- Capacity utilization.
 
-## Power BI Dashboard
+### 10. Fulfillment Analysis
 
-A `.pbix` binary can't be produced outside Power BI Desktop, so
-[`powerbi/POWER_BI_GUIDE.md`](powerbi/POWER_BI_GUIDE.md) documents the complete data model,
-table relationships, every DAX measure, and the page-by-page visual layout needed to reproduce
-the dashboard exactly — Executive Overview, Inventory, Supplier Performance, and Warehouse &
-Fulfillment pages, each with the intended filters and visuals.
+Analyzed order-to-delivery time and monthly fulfillment performance to identify operational delays and fulfillment risks.
 
-## Key Findings
+### 11. ABC Inventory Analysis
 
-1. **Stockouts are concentrated, not systemic** — an 18.56% overall stockout rate is driven
-   disproportionately by fast-moving products whose replenishment doesn't keep pace with a
-   once-a-month review cycle, not by uniform under-stocking across the catalog.
-2. **A meaningful share of inventory value sits in overstocked, slow-moving products**, tying up
-   working capital without a matching sales benefit.
-3. **Supplier reliability varies widely** (64%–92% on-time among high-volume suppliers) —
-   the gap between *stated* and *actual* lead time is a better renegotiation signal than
-   region or distance alone.
-4. **Warehouse capacity is not the constraint** on stockouts; every DC runs well under capacity.
-5. **Classic ABC concentration**: 37% of products (Class A) drive 80% of consumption value and
-   warrant materially tighter inventory control than the long tail.
-6. **No deterioration trend** — stockout and delivery performance are flat across the full
-   26-month window, meaning the issues are structural and fixable, not a recent, temporary blip.
+Applied ABC analysis using annual consumption value:
 
-## Recommendations
+- **Class A:** Products responsible for approximately the first 80% of cumulative consumption value.
+- **Class B:** Products contributing to the next 15%.
+- **Class C:** Products contributing to the remaining 5%.
 
-1. **Move Class A / fast-moving products to a shorter review cycle** (bi-weekly instead of
-   monthly) so replenishment keeps pace with demand between reviews — directly targets the
-   concentrated stockout finding.
-2. **Right-size or liquidate the top 15–20 overstocked SKUs** identified in the Inventory
-   Analysis tab; several are carrying 3x+ their reorder level with no corresponding demand.
-3. **Renegotiate or dual-source with the bottom-quartile suppliers by on-time rate**
-   (e.g. Global Supply Co.), prioritized by actual-vs-stated lead time gap over raw distance.
-4. **Re-derive safety stock for the ~10 products flagged as statistically under-protected**
-   in the notebook's safety-stock review (Section 12), using observed demand variability
-   rather than the original static assumption.
-5. **Reallocate stock between DC-MO07/DC-WE05 (high stockout) and lower-stockout warehouses**
-   before requesting additional capacity — capacity utilization data shows room exists elsewhere.
-6. **Formalize the reorder-point below-threshold report** (already built into the Inventory
-   Analysis SQL view and Excel tab) as a standing weekly operational report.
-7. **Track fulfillment lag by warehouse monthly**, not just overall, since the fulfillment
-   problem is concentrated at specific DCs rather than spread evenly.
+This classification helps prioritize inventory control according to product importance and financial value.
 
-Every recommendation above is traceable to a specific query, notebook section, or workbook tab
-in this repository — none is asserted without the supporting number next to it.
+### 12. Time-Series Analysis
 
-## Project Structure
+Examined monthly stockout events and supplier on-time delivery rates across the 26-month analysis period to identify operational trends.
 
-```
-supply-chain-inventory-analytics/
+## Key Business Findings
+
+The analysis identified several important operational patterns:
+
+1. **Stockouts are concentrated among fast-moving products.** A mid-to-high-teens percentage of product/warehouse/month inventory snapshots show zero stock. Replenishment timing and reorder frequency are important areas for improvement.
+
+2. **Overstocking ties up working capital.** Several slow-moving products hold excessive inventory compared with their reorder levels, creating opportunities to reduce unnecessary holding costs.
+
+3. **Supplier reliability varies considerably.** On-time delivery performance ranges approximately from 50% to 90% among suppliers with sufficient shipment volume. Actual versus stated lead-time differences provide a useful basis for supplier evaluation.
+
+4. **Warehouse capacity is not the primary constraint.** All warehouses operate below their stated capacity, suggesting that stockout problems are more closely related to replenishment timing and reorder-point sizing.
+
+5. **Inventory value is concentrated in a smaller group of products.** ABC analysis indicates that approximately the top fifth of the product catalog accounts for the majority of consumption value.
+
+6. **Operational issues are structural.** Stockout events and supplier delivery performance do not show strong upward or downward trends across the analyzed period.
+
+## Business Recommendations
+
+Based on the analysis:
+
+- Increase review frequency for high-demand and Class A products.
+- Reassess reorder points and safety stock levels.
+- Reduce excess inventory for slow-moving products.
+- Prioritize supplier negotiations using actual delivery performance.
+- Monitor supplier lead-time deviations.
+- Improve replenishment planning for products with recurring stockouts.
+- Apply different inventory management strategies to ABC product categories.
+- Optimize existing warehouse resources before investing in additional capacity.
+
+## Repository Structure
+
+```text
+Supply-Chain-Analytics/
+│
 ├── data/
-│   ├── raw/                  # generated source data + generator script
-│   ├── processed/            # cleaned data + summary tables
-│   └── data_dictionary/      # field dictionary + ERD generator
-├── mysql/                    # 01-06: database, tables, load, views, queries, indexes
-├── notebooks/                # 01: cleaning, 02: full analysis
-├── powerbi/                  # data model, DAX, dashboard reproduction guide
-├── excel/                    # 9-sheet workbook (formulas, conditional formatting, charts)
-├── reports/                  # exported PDF summary
-├── images/                   # ERD + all analysis charts
+│   ├── raw/
+│   ├── interim/
+│   └── processed/
+│
+├── notebooks/
+│   ├── 01_supply_chain_data_cleaning.ipynb
+│   └── 02_supply_chain_analysis.ipynb
+│
+├── images/
+│
+├── reports/
+│
 ├── README.md
-├── requirements.txt
-└── .gitignore
+└── requirements.txt
 ```
 
-## Skills Demonstrated
+## Installation and Usage
 
-Relational database design & normalization · MySQL (joins, CTEs, window functions, views,
-indexing) · Python data cleaning & EDA (Pandas, NumPy) · Statistical/business KPI definition ·
-Data visualization (Matplotlib, Seaborn) · ABC & reorder-point inventory modeling · Supplier &
-warehouse performance analysis · Excel (formulas, conditional formatting, native charts) ·
-Power BI data modeling & DAX · Evidence-based business communication
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+cd Supply-Chain-Analytics
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install pandas numpy matplotlib seaborn jupyter
+```
+
+### 4. Prepare the Datasets
+
+Run the data-cleaning notebook first:
+
+```text
+01_supply_chain_data_cleaning.ipynb
+```
+
+It should generate the cleaned datasets in:
+
+```text
+data/processed/
+```
+
+The analysis notebook expects these files:
+
+- suppliers_clean.csv
+- warehouses_clean.csv
+- products_clean.csv
+- inventory_clean.csv
+- orders_clean.csv
+- shipments_clean.csv
+
+### 5. Run the Analysis
+
+Open the second notebook:
+
+```text
+02_supply_chain_analysis.ipynb
+```
+
+Execute the notebook cells in order to reproduce the analysis and visualizations.
+
+**Note:** The analysis notebook also exports KPI, ABC, supplier performance, and warehouse performance summary tables to `data/processed/`.
+
+## Limitations
+
+- The analysis depends on the quality and completeness of the supplied operational datasets.
+- Safety stock calculations use a statistical heuristic rather than a complete inventory optimization model.
+- Correlation and observed relationships do not establish causation.
+- Estimated inventory costs and operational impacts should be validated against actual business records before implementation.
+
+## Future Improvements
+
+- Develop an interactive Power BI supply chain dashboard.
+- Implement demand forecasting models.
+- Build automated inventory replenishment recommendations.
+- Develop supplier risk scoring.
+- Introduce predictive stockout detection.
+- Optimize safety stock using supplier-specific lead-time variability.
+- Build an end-to-end supply chain analytics application.
+
+## Author
+
+**Muhammad Naveed Ahmad**
+
+Data Analyst | Data Scientist | Aspiring AI Engineer
+
+BS Mathematics with Data Science
+
+---
+
+This project demonstrates practical skills in data cleaning, data integration, feature engineering, exploratory data analysis, KPI development, statistical analysis, data visualization, and business problem-solving using Python.
